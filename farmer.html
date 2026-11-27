@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect - Farmer Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-active">
+
+    <!-- Dashboard Background -->
+    <div class="dashboard-bg"></div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="nav-left">
+                    <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="logo">
+                        <img src="Assets/logo.png" alt="AgriConnect Logo" class="site-logo">
+                        <div class="logo-text">AgriConnect</div>
+                    </div>
+                </div>
+                <div class="nav-right">
+                    <!-- Language Selector -->
+                    <div class="language-selector">
+                        <div class="language-btn" onclick="toggleLanguageDropdown()">
+                            <i class="fas fa-globe"></i>
+                            <span id="currentLanguage">English</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="changeLanguage('en')">
+                                <span><span class="lang-code">EN</span>English</span>
+                                <i class="fas fa-check" id="check-en" style="display: none;"></i>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('hi')">
+                                <span><span class="lang-code">HI</span>हिंदी (Hindi)</span>
+                                <i class="fas fa-check" id="check-hi" style="display: none;"></i>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('mr')">
+                                <span><span class="lang-code">MR</span>मराठी (Marathi)</span>
+                                <i class="fas fa-check" id="check-mr" style="display: none;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- User Info -->
+                    <div class="user-info" id="userInfo">
+                        <div class="user-details" onclick="toggleUserDropdown()">
+                            <div class="user-name" id="userName">Farmer</div>
+                            <div class="user-role" id="userRole">farmer</div>
+                        </div>
+                        <div class="user-avatar" id="userAvatar" onclick="toggleUserDropdown()">F</div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="dropdown-item" onclick="showProfile()">
+                                <i class="fas fa-user"></i>
+                                <span data-translate="myProfile">My Profile</span>
+                            </div>
+                            <div class="dropdown-item" onclick="showSettings()">
+                                <i class="fas fa-cog"></i>
+                                <span data-translate="settings">Settings</span>
+                            </div>
+                            <div class="dropdown-item" onclick="showNotifications()">
+                                <i class="fas fa-bell"></i>
+                                <span data-translate="notifications">Notifications</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-item" onclick="showHelp()">
+                                <i class="fas fa-question-circle"></i>
+                                <span data-translate="helpSupport">Help &amp; Support</span>
+                            </div>
+                            <div class="dropdown-item" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span data-translate="logout">Logout</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Shell: Left Sidebar + Main Workspace -->
+    <div class="app-shell" id="farmerDashboard">
+        <aside class="sidebar" id="appSidebar">
+            <div>
+                <div class="sidebar-section-label">Farmer Workspace</div>
+                <nav class="sidebar-nav">
+                    <div class="nav-item active" onclick="showFarmerSection('community')">
+                        <i class="fas fa-users"></i> <span data-translate="community">Community</span>
+                    </div>
+                    <div class="nav-item" onclick="showFarmerSection('weather')">
+                        <i class="fas fa-cloud-sun"></i> <span data-translate="weather">Weather</span>
+                    </div>
+                    <div class="nav-item" onclick="showFarmerSection('trending')">
+                        <i class="fas fa-chart-line"></i> <span data-translate="trendingCrops">Trending Crops</span>
+                    </div>
+                    <div class="nav-item" onclick="showFarmerSection('marketplace')">
+                        <i class="fas fa-shopping-cart"></i> <span data-translate="marketplace">Marketplace</span>
+                    </div>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <button type="button" class="btn btn-primary" style="width: 100%;" onclick="showPostModal()">
+                    <i class="fas fa-plus"></i> New Post
+                </button>
+                <button type="button" class="btn btn-outline" style="width: 100%;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> <span data-translate="logout">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-workspace">
+            <div class="workspace-header">
+                <div>
+                    <h1 data-translate="farmerDashboard">Farmer Dashboard</h1>
+                    <p data-translate="welcomeDashboard">Welcome to your agricultural community hub</p>
+                </div>
+            </div>
+
+            <!-- Community Section -->
+            <div class="dashboard-content active" id="community">
+                <div class="community-container">
+                    <h3 class="section-heading">
+                        <i class="fas fa-users"></i> Farming Community
+                    </h3>
+
+                    <div class="post-composer">
+                        <h4>Share with the community</h4>
+                        <div class="composer-buttons">
+                            <div class="composer-btn" onclick="showPostModal('photo')">
+                                <i class="fas fa-camera"></i>
+                                Share Photo
+                            </div>
+                            <div class="composer-btn" onclick="showPostModal('video')">
+                                <i class="fas fa-video"></i>
+                                Share Video
+                            </div>
+                            <div class="composer-btn" onclick="showPostModal('question')">
+                                <i class="fas fa-question-circle"></i>
+                                Ask Expert
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feed Posts -->
+                    <div id="communityFeed">
+                        <div class="feed-post">
+                            <div class="post-header">
+                                <div class="post-avatar">RK</div>
+                                <div>
+                                    <h4>Raj Kumar</h4>
+                                    <p class="post-meta">2 hours ago • Maharashtra</p>
+                                </div>
+                            </div>
+                            <p>Just implemented drip irrigation in my wheat field. Water efficiency has improved by
+                                roughly 40% compared to flood irrigation. Would love to hear how other growers here are
+                                managing lateral spacing.</p>
+                            <div class="post-actions">
+                                <button type="button" class="action-btn" onclick="likePost(this)">
+                                    <i class="fas fa-thumbs-up"></i> Like (24)
+                                </button>
+                                <button type="button" class="action-btn" onclick="commentPost(this)">
+                                    <i class="fas fa-comment"></i> Comment (8)
+                                </button>
+                                <button type="button" class="action-btn" onclick="sharePost(this)">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="feed-post">
+                            <div class="post-header">
+                                <div class="post-avatar">SM</div>
+                                <div>
+                                    <h4>Sunita Mehta</h4>
+                                    <p class="post-meta">4 hours ago • Punjab</p>
+                                </div>
+                            </div>
+                            <p><strong>Question for experts:</strong> My tomato plants are showing yellow lower leaves
+                                despite regular watering and fertilization. The weather has been humid lately. Could
+                                this be a fungal infection, and which organic treatment works best?</p>
+                            <div class="expert-reply-box">
+                                <p style="margin: 0; color: var(--brand-primary);">
+                                    <strong>Expert Response from Dr. Anil Sharma:</strong>
+                                </p>
+                                <p style="margin: 4px 0 0 0;">This looks like early blight. Apply neem oil spray in the
+                                    evening, improve spacing for air circulation, and remove affected leaves right
+                                    away.</p>
+                            </div>
+                            <div class="post-actions">
+                                <button type="button" class="action-btn" onclick="likePost(this)">
+                                    <i class="fas fa-thumbs-up"></i> Like (45)
+                                </button>
+                                <button type="button" class="action-btn" onclick="commentPost(this)">
+                                    <i class="fas fa-comment"></i> Comment (12)
+                                </button>
+                                <button type="button" class="action-btn" onclick="sharePost(this)">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="feed-post">
+                            <div class="post-header">
+                                <div class="post-avatar">AS</div>
+                                <div>
+                                    <h4>Amit Singh</h4>
+                                    <p class="post-meta">6 hours ago • Uttar Pradesh</p>
+                                </div>
+                            </div>
+                            <p>Harvested 50 quintals of sugarcane per acre this season. Keeping proper row spacing,
+                                applying composted organic manure early, and timely pest monitoring made the biggest
+                                difference. Current mandi rate is ₹350/quintal.</p>
+                            <div class="post-actions">
+                                <button type="button" class="action-btn" onclick="likePost(this)">
+                                    <i class="fas fa-thumbs-up"></i> Like (67)
+                                </button>
+                                <button type="button" class="action-btn" onclick="commentPost(this)">
+                                    <i class="fas fa-comment"></i> Comment (15)
+                                </button>
+                                <button type="button" class="action-btn" onclick="sharePost(this)">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Section -->
+            <div class="dashboard-content" id="weather">
+                <div class="weather-widget">
+                    <div class="weather-toolbar">
+                        <h3 style="margin: 0;">
+                            <i class="fas fa-map-marker-alt"></i> <span id="weatherLocation">Pune, Maharashtra</span>
+                        </h3>
+                        <div class="weather-controls">
+                            <input type="text" id="weatherCityInput" placeholder="Enter city name"
+                                onkeypress="if(event.key === 'Enter') searchWeather()">
+                            <button type="button" class="weather-ctrl-btn" onclick="searchWeather()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <button type="button" class="weather-ctrl-btn" onclick="getCurrentLocationWeather()"
+                                title="Use current location">
+                                <i class="fas fa-location-arrow"></i>
+                            </button>
+                            <button type="button" class="weather-ctrl-btn" onclick="fetchWeather()" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="weatherLoading" style="display: none; text-align: center; padding: 24px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 28px;"></i>
+                        <p style="margin-top: 8px;">Loading weather data...</p>
+                    </div>
+                    <div id="weatherContent">
+                        <div class="weather-main">
+                            <div>
+                                <i class="fas fa-sun" id="weatherIcon"
+                                    style="font-size: 56px; margin-bottom: 8px;"></i>
+                                <p id="weatherDescription">Sunny</p>
+                            </div>
+                            <div class="weather-temp" id="weatherTemp">28°C</div>
+                        </div>
+                        <div class="weather-details">
+                            <div class="weather-detail">
+                                <i class="fas fa-eye"></i>
+                                <p>Visibility</p>
+                                <strong id="weatherVisibility">10 km</strong>
+                            </div>
+                            <div class="weather-detail">
+                                <i class="fas fa-tint"></i>
+                                <p>Humidity</p>
+                                <strong id="weatherHumidity">65%</strong>
+                            </div>
+                            <div class="weather-detail">
+                                <i class="fas fa-wind"></i>
+                                <p>Wind</p>
+                                <strong id="weatherWind">12 km/h</strong>
+                            </div>
+                            <div class="weather-detail">
+                                <i class="fas fa-thermometer-half"></i>
+                                <p>Feels Like</p>
+                                <strong id="weatherFeelsLike">31°C</strong>
+                            </div>
+                        </div>
+                        <div class="weather-forecast-box">
+                            <h4 style="margin-bottom: 14px; text-align: center;">5-Day Forecast</h4>
+                            <div id="weatherForecast"
+                                style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center;">
+                                <div>
+                                    <p style="margin: 0; font-size: 12px;">Mon</p><i class="fas fa-sun"></i>
+                                    <p style="margin: 5px 0 0 0; font-size: 14px;"><strong>29°</strong></p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0; font-size: 12px;">Tue</p><i class="fas fa-cloud-rain"></i>
+                                    <p style="margin: 5px 0 0 0; font-size: 14px;"><strong>26°</strong></p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0; font-size: 12px;">Wed</p><i class="fas fa-cloud-sun"></i>
+                                    <p style="margin: 5px 0 0 0; font-size: 14px;"><strong>27°</strong></p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0; font-size: 12px;">Thu</p><i class="fas fa-sun"></i>
+                                    <p style="margin: 5px 0 0 0; font-size: 14px;"><strong>30°</strong></p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0; font-size: 12px;">Fri</p><i class="fas fa-sun"></i>
+                                    <p style="margin: 5px 0 0 0; font-size: 14px;"><strong>32°</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="weatherError"
+                        style="display: none; text-align: center; padding: 18px; background: rgba(180,35,24,0.28); border-radius: 8px; margin-top: 16px;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p id="weatherErrorMessage">Unable to fetch weather data. Please check your API key or try again
+                            later.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trending Crops Section -->
+            <div class="dashboard-content" id="trending">
+                <div class="trending-section">
+                    <h3 class="section-heading">
+                        <i class="fas fa-chart-line"></i> Trending Crops &amp; Prices
+                    </h3>
+                    <div class="region-selector">
+                        <label>Select Region</label>
+                        <select onchange="updateCropPrices(this.value)">
+                            <option value="maharashtra">Maharashtra</option>
+                            <option value="punjab">Punjab</option>
+                            <option value="uttar-pradesh">Uttar Pradesh</option>
+                            <option value="gujarat">Gujarat</option>
+                            <option value="rajasthan">Rajasthan</option>
+                            <option value="karnataka">Karnataka</option>
+                        </select>
+                    </div>
+                    <div class="crop-grid" id="cropGrid">
+                        <div class="crop-card" data-crop="wheat">
+                            <div class="crop-icon">
+                                <img src="Assets/Trending Crops/Wheat.webp" alt="Wheat">
+                            </div>
+                            <h4>Wheat</h4>
+                            <div class="crop-price">₹2,150/quintal</div>
+                            <div class="price-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> +5.2% from last week
+                            </div>
+                        </div>
+                        <div class="crop-card" data-crop="rice">
+                            <div class="crop-icon">
+                                <img src="Assets/Trending Crops/Rice.jpeg" alt="Rice">
+                            </div>
+                            <h4>Rice</h4>
+                            <div class="crop-price">₹1,890/quintal</div>
+                            <div class="price-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> +2.8% from last week
+                            </div>
+                        </div>
+                        <div class="crop-card" data-crop="sugarcane">
+                            <div class="crop-icon">
+                                <img src="Assets/Trending Crops/sugarcane.webp" alt="Sugarcane">
+                            </div>
+                            <h4>Sugarcane</h4>
+                            <div class="crop-price">₹350/quintal</div>
+                            <div class="price-trend trend-down">
+                                <i class="fas fa-arrow-down"></i> -1.5% from last week
+                            </div>
+                        </div>
+                        <div class="crop-card" data-crop="cotton">
+                            <div class="crop-icon">
+                                <img src="Assets/Trending Crops/Cotton.jpg" alt="Cotton">
+                            </div>
+                            <h4>Cotton</h4>
+                            <div class="crop-price">₹6,250/quintal</div>
+                            <div class="price-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> +8.1% from last week
+                            </div>
+                        </div>
+                        <div class="crop-card" data-crop="tomato">
+                            <div class="crop-icon">
+                                <img src="Assets/Trending Crops/tomato.jpg" alt="Tomato">
+                            </div>
+                            <h4>Tomato</h4>
+                            <div class="crop-price">₹1,200/quintal</div>
+                            <div class="price-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> +12.3% from last week
+                            </div>
+                        </div>
+                        <div class="crop-card" data-crop="onion">
+                            <div class="crop-icon">
+                                <img src="Assets/Trending Crops/onion.jpg" alt="Onion">
+                            </div>
+                            <h4>Onion</h4>
+                            <div class="crop-price">₹950/quintal</div>
+                            <div class="price-trend trend-down">
+                                <i class="fas fa-arrow-down"></i> -3.2% from last week
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marketplace Section -->
+            <div class="dashboard-content" id="marketplace">
+                <div class="trending-section">
+                    <h3 class="section-heading">
+                        <i class="fas fa-shopping-cart"></i> Agricultural Marketplace
+                    </h3>
+                    <div class="marketplace-filters">
+                        <div class="filter-row">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="marketplaceCategoryFilter" onchange="filterMarketplaceProducts()">
+                                    <option value="all">All Products</option>
+                                    <option value="fertilizers">Fertilizers</option>
+                                    <option value="seeds">Seeds</option>
+                                    <option value="pesticides">Pesticides</option>
+                                    <option value="tools">Tools</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Price Range</label>
+                                <select id="marketplacePriceFilter" onchange="filterMarketplaceProducts()">
+                                    <option value="all">Any Price</option>
+                                    <option value="under-500">Under ₹500</option>
+                                    <option value="500-1000">₹500 - ₹1000</option>
+                                    <option value="1000-2000">₹1000 - ₹2000</option>
+                                    <option value="above-2000">Above ₹2000</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <select id="marketplaceLocationFilter" onchange="filterMarketplaceProducts()">
+                                    <option value="all">Near Me</option>
+                                    <option value="maharashtra">Maharashtra</option>
+                                    <option value="punjab">Punjab</option>
+                                    <option value="gujarat">Gujarat</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary" style="width: 100%;"
+                                    onclick="filterMarketplaceProducts()">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-grid" id="productGrid">
+                        <div class="product-card" data-category="fertilizers" data-price="450"
+                            data-location="maharashtra">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/organik npk.jpg" alt="Organic NPK Fertilizer">
+                            </div>
+                            <div class="product-info">
+                                <h4>Organic NPK Fertilizer</h4>
+                                <div class="product-price">₹450/bag (50kg)</div>
+                                <div class="product-seller">
+                                    <i class="fas fa-store"></i> Green Agriculture Store
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">
+                                    High-quality organic fertilizer suitable for all crops. Improves soil health and
+                                    crop yield.</p>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="showSuccessMessage('Organic NPK Fertilizer added to cart!')">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button type="button" class="btn btn-outline" onclick="toggleFavorite(this)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card" data-category="seeds" data-price="280" data-location="punjab">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/wheat-6.png" alt="Hybrid Wheat Seeds">
+                            </div>
+                            <div class="product-info">
+                                <h4>Hybrid Wheat Seeds</h4>
+                                <div class="product-price">₹280/pack (1kg)</div>
+                                <div class="product-seller">
+                                    <i class="fas fa-store"></i> Premium Seeds Co.
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">
+                                    High-yielding wheat variety with disease resistance. Perfect for winter sowing.</p>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="showSuccessMessage('Hybrid Wheat Seeds added to cart!')">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button type="button" class="btn btn-outline" onclick="toggleFavorite(this)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card" data-category="pesticides" data-price="320" data-location="gujarat">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/Astha-Neem-pesticide.webp" alt="Neem-based Pesticide">
+                            </div>
+                            <div class="product-info">
+                                <h4>Neem-based Pesticide</h4>
+                                <div class="product-price">₹320/liter</div>
+                                <div class="product-seller">
+                                    <i class="fas fa-store"></i> BioProtect Solutions
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">Organic
+                                    pesticide made from neem extract. Safe for crops and environment.</p>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="showSuccessMessage('Neem-based Pesticide added to cart!')">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button type="button" class="btn btn-outline" onclick="toggleFavorite(this)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card" data-category="tools" data-price="1200" data-location="maharashtra">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/Garden Tool Kit.jpg" alt="Garden Tool Kit">
+                            </div>
+                            <div class="product-info">
+                                <h4>Garden Tool Kit</h4>
+                                <div class="product-price">₹1,200/set</div>
+                                <div class="product-seller">
+                                    <i class="fas fa-store"></i> Farm Tools India
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">Complete
+                                    set of essential farming tools including spade, hoe, and pruners.</p>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="showSuccessMessage('Garden Tool Kit added to cart!')">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button type="button" class="btn btn-outline" onclick="toggleFavorite(this)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card" data-category="tools" data-price="2500" data-location="gujarat">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/Drip Irigation Kit.webp" alt="Drip Irrigation Kit">
+                            </div>
+                            <div class="product-info">
+                                <h4>Drip Irrigation Kit</h4>
+                                <div class="product-price">₹2,500/kit</div>
+                                <div class="product-seller">
+                                    <i class="fas fa-store"></i> Water Wise Systems
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">Complete
+                                    drip irrigation system for 1 acre. Save water and improve efficiency.</p>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="showSuccessMessage('Drip Irrigation Kit added to cart!')">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button type="button" class="btn btn-outline" onclick="toggleFavorite(this)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card" data-category="tools" data-price="890" data-location="punjab">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/Soil Testing Kit.jpg" alt="Soil Testing Kit">
+                            </div>
+                            <div class="product-info">
+                                <h4>Soil Testing Kit</h4>
+                                <div class="product-price">₹890/kit</div>
+                                <div class="product-seller">
+                                    <i class="fas fa-store"></i> AgriTech Labs
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">
+                                    Professional soil testing kit to check pH, NPK, and other nutrients.</p>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-primary"
+                                        onclick="showSuccessMessage('Soil Testing Kit added to cart!')">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    <button type="button" class="btn btn-outline" onclick="toggleFavorite(this)">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button type="button" class="fab active" id="fab" title="Create Post">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Post Modal for Farmers -->
+    <div class="modal" id="postModal">
+        <div class="modal-content">
+            <h3>Share with Community</h3>
+            <form onsubmit="event.preventDefault(); submitPost();">
+                <div class="form-group">
+                    <label>Post Type</label>
+                    <select id="postType">
+                        <option value="photo">Share Photo</option>
+                        <option value="video">Share Video</option>
+                        <option value="question">Ask Expert</option>
+                        <option value="update">General Update</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Upload Media (Optional)</label>
+                    <input type="file" id="postMedia" accept="image/*,video/*">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="postDescription" rows="4"
+                        placeholder="Share your farming experience, ask questions, or update the community..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="postLocation" placeholder="Your location (optional)">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-subtle" onclick="closeModal('postModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="farmer.js"></script>
+</body>
+
+</html>

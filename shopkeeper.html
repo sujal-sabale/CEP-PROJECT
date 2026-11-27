@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect - Shopkeeper Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dashboard-active">
+
+    <!-- Dashboard Background -->
+    <div class="dashboard-bg"></div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="nav-left">
+                    <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="logo">
+                        <img src="Assets/logo.png" alt="AgriConnect Logo" class="site-logo">
+                        <div class="logo-text">AgriConnect</div>
+                    </div>
+                </div>
+                <div class="nav-right">
+                    <!-- Language Selector -->
+                    <div class="language-selector">
+                        <div class="language-btn" onclick="toggleLanguageDropdown()">
+                            <i class="fas fa-globe"></i>
+                            <span id="currentLanguage">English</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="changeLanguage('en')">
+                                <span><span class="lang-code">EN</span>English</span>
+                                <i class="fas fa-check" id="check-en" style="display: none;"></i>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('hi')">
+                                <span><span class="lang-code">HI</span>हिंदी (Hindi)</span>
+                                <i class="fas fa-check" id="check-hi" style="display: none;"></i>
+                            </div>
+                            <div class="language-option" onclick="changeLanguage('mr')">
+                                <span><span class="lang-code">MR</span>मराठी (Marathi)</span>
+                                <i class="fas fa-check" id="check-mr" style="display: none;"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- User Info -->
+                    <div class="user-info" id="userInfo">
+                        <div class="user-details" onclick="toggleUserDropdown()">
+                            <div class="user-name" id="userName">Shopkeeper</div>
+                            <div class="user-role" id="userRole">shopkeeper</div>
+                        </div>
+                        <div class="user-avatar" id="userAvatar" onclick="toggleUserDropdown()">S</div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="dropdown-item" onclick="showProfile()">
+                                <i class="fas fa-user"></i>
+                                <span data-translate="myProfile">My Profile</span>
+                            </div>
+                            <div class="dropdown-item" onclick="showSettings()">
+                                <i class="fas fa-cog"></i>
+                                <span data-translate="settings">Settings</span>
+                            </div>
+                            <div class="dropdown-item" onclick="showNotifications()">
+                                <i class="fas fa-bell"></i>
+                                <span data-translate="notifications">Notifications</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-item" onclick="showHelp()">
+                                <i class="fas fa-question-circle"></i>
+                                <span data-translate="helpSupport">Help &amp; Support</span>
+                            </div>
+                            <div class="dropdown-item" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span data-translate="logout">Logout</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Shell: Left Sidebar + Main Workspace -->
+    <div class="app-shell" id="shopkeeperDashboard">
+        <aside class="sidebar" id="appSidebar">
+            <div>
+                <div class="sidebar-section-label">Shopkeeper Workspace</div>
+                <nav class="sidebar-nav">
+                    <div class="nav-item active" onclick="showShopkeeperSection('overview')">
+                        <i class="fas fa-chart-pie"></i> <span data-translate="overview">Overview</span>
+                    </div>
+                    <div class="nav-item" onclick="showShopkeeperSection('products')">
+                        <i class="fas fa-box"></i> <span data-translate="myProducts">My Products</span>
+                    </div>
+                    <div class="nav-item" onclick="showShopkeeperSection('orders')">
+                        <i class="fas fa-shopping-bag"></i> <span data-translate="orders">Orders</span>
+                    </div>
+                    <div class="nav-item" onclick="showShopkeeperSection('community')">
+                        <i class="fas fa-users"></i> <span data-translate="community">Community</span>
+                    </div>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <button type="button" class="btn btn-primary" style="width: 100%;" onclick="showAddProductModal()">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+                <button type="button" class="btn btn-outline" style="width: 100%;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> <span data-translate="logout">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-workspace">
+            <div class="workspace-header">
+                <div>
+                    <h1 data-translate="shopkeeperDashboard">Shopkeeper Dashboard</h1>
+                    <p data-translate="manageBusiness">Manage your agricultural business and connect with farmers</p>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <div class="dashboard-content active" id="overview">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                    <h3 class="section-heading" style="margin-bottom: 0;">
+                        <i class="fas fa-chart-line"></i> Business Overview
+                    </h3>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn btn-sm" onclick="filterOverview('today')" id="filter-today"
+                            style="background: var(--brand-primary); color: white;">Today</button>
+                        <button type="button" class="btn btn-sm" onclick="filterOverview('week')" id="filter-week"
+                            style="background: var(--bg-muted); color: var(--text-primary);">This Week</button>
+                        <button type="button" class="btn btn-sm" onclick="filterOverview('month')" id="filter-month"
+                            style="background: var(--bg-muted); color: var(--text-primary);">This Month</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card accent-green">
+                        <div class="stat-number" id="revenue-stat">₹24,850</div>
+                        <div class="stat-label">Monthly Revenue</div>
+                        <div class="stat-sub" style="color: var(--status-success);">
+                            <i class="fas fa-arrow-up"></i> +12.5% from last month
+                        </div>
+                    </div>
+                    <div class="stat-card accent-blue">
+                        <div class="stat-number" id="orders-stat">127</div>
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-sub" style="color: var(--status-info);">
+                            <i class="fas fa-clock"></i> 8 pending
+                        </div>
+                    </div>
+                    <div class="stat-card accent-amber">
+                        <div class="stat-number" id="products-stat">18</div>
+                        <div class="stat-label">Active Products</div>
+                        <div class="stat-sub" style="color: var(--status-warning);">
+                            <i class="fas fa-exclamation-triangle"></i> 3 low stock
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="rating-stat">4.8 / 5</div>
+                        <div class="stat-label">Customer Rating</div>
+                        <div class="stat-sub">Based on 156 reviews</div>
+                    </div>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="overview-panel">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h4 style="margin: 0;">Top Selling Products</h4>
+                            <button type="button" class="btn btn-subtle btn-sm" onclick="viewAllProducts()">View All</button>
+                        </div>
+                        <div class="overview-item">
+                            <div>
+                                <span style="font-weight: 600;">Organic Fertilizer</span>
+                                <div style="font-size: 12px; color: var(--text-secondary);">₹450/bag</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="color: var(--brand-primary); font-weight: 700;">45</span>
+                                <div style="font-size: 11px; color: var(--text-muted);">sold</div>
+                            </div>
+                        </div>
+                        <div class="overview-item">
+                            <div>
+                                <span style="font-weight: 600;">Wheat Seeds</span>
+                                <div style="font-size: 12px; color: var(--text-secondary);">₹280/pack</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="color: var(--brand-primary); font-weight: 700;">32</span>
+                                <div style="font-size: 11px; color: var(--text-muted);">sold</div>
+                            </div>
+                        </div>
+                        <div class="overview-item">
+                            <div>
+                                <span style="font-weight: 600;">Neem Pesticide</span>
+                                <div style="font-size: 12px; color: var(--text-secondary);">₹320/liter</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="color: var(--brand-primary); font-weight: 700;">28</span>
+                                <div style="font-size: 11px; color: var(--text-muted);">sold</div>
+                            </div>
+                        </div>
+                        <div class="overview-item">
+                            <div>
+                                <span style="font-weight: 600;">Tool Kit</span>
+                                <div style="font-size: 12px; color: var(--text-secondary);">₹1,200/set</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="color: var(--brand-primary); font-weight: 700;">22</span>
+                                <div style="font-size: 11px; color: var(--text-muted);">sold</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overview-panel">
+                        <h4 style="margin-bottom: 16px;">Recent Activity</h4>
+                        <div class="activity-item info">
+                            <i class="fas fa-shopping-cart" style="color: var(--status-info); margin-top: 3px;"></i>
+                            <div>
+                                <p style="margin: 0; font-weight: 600; font-size: 14px;">New Order #ORD124</p>
+                                <p style="margin: 2px 0 0 0; font-size: 13px; color: var(--text-secondary);">Raj Kumar
+                                    ordered Organic Fertilizer</p>
+                                <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-muted);">2 minutes ago</p>
+                            </div>
+                        </div>
+                        <div class="activity-item amber">
+                            <i class="fas fa-plus-circle" style="color: var(--accent-amber); margin-top: 3px;"></i>
+                            <div>
+                                <p style="margin: 0; font-weight: 600; font-size: 14px;">Product Added</p>
+                                <p style="margin: 2px 0 0 0; font-size: 13px; color: var(--text-secondary);">
+                                    Bio-Pesticide added to inventory</p>
+                                <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-muted);">1 hour ago</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-check-circle" style="color: var(--status-success); margin-top: 3px;"></i>
+                            <div>
+                                <p style="margin: 0; font-weight: 600; font-size: 14px;">Order Delivered</p>
+                                <p style="margin: 2px 0 0 0; font-size: 13px; color: var(--text-secondary);">Order
+                                    #ORD119 delivered successfully</p>
+                                <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-muted);">3 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-star" style="color: var(--accent-amber); margin-top: 3px;"></i>
+                            <div>
+                                <p style="margin: 0; font-weight: 600; font-size: 14px;">New Review</p>
+                                <p style="margin: 2px 0 0 0; font-size: 13px; color: var(--text-secondary);">Amit Singh
+                                    rated 5 stars</p>
+                                <p style="margin: 2px 0 0 0; font-size: 11px; color: var(--text-muted);">5 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overview-panel">
+                        <h4 style="margin-bottom: 16px;">Quick Actions</h4>
+                        <div class="quick-actions-grid">
+                            <button type="button" class="btn btn-primary quick-action-btn"
+                                onclick="showAddProductModal()">
+                                <i class="fas fa-plus"></i>
+                                <span>Add Product</span>
+                            </button>
+                            <button type="button" class="btn btn-info-soft quick-action-btn"
+                                onclick="showShopkeeperSection('orders')">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span>View Orders</span>
+                            </button>
+                            <button type="button" class="btn btn-warning-soft quick-action-btn"
+                                onclick="showShopkeeperSection('community')">
+                                <i class="fas fa-bullhorn"></i>
+                                <span>Promote</span>
+                            </button>
+                            <button type="button" class="btn btn-subtle quick-action-btn"
+                                onclick="showShopkeeperSection('products')">
+                                <i class="fas fa-box"></i>
+                                <span>Manage Stock</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div class="dashboard-content" id="products">
+                <div class="trending-section">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                        <h3 class="section-heading" style="margin-bottom: 0;">
+                            <i class="fas fa-box"></i> My Products
+                        </h3>
+                        <button type="button" class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="marketplace-filters">
+                        <div class="filter-row">
+                            <div class="form-group">
+                                <input type="text" id="productSearch" placeholder="Search products..."
+                                    onkeyup="filterProducts()">
+                            </div>
+                            <div class="form-group">
+                                <select id="productCategoryFilter" onchange="filterProducts()">
+                                    <option value="all">All Categories</option>
+                                    <option value="fertilizers">Fertilizers</option>
+                                    <option value="seeds">Seeds</option>
+                                    <option value="pesticides">Pesticides</option>
+                                    <option value="tools">Tools</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <select id="productStockFilter" onchange="filterProducts()">
+                                    <option value="all">All Stock</option>
+                                    <option value="in-stock">In Stock</option>
+                                    <option value="low-stock">Low Stock</option>
+                                    <option value="out-of-stock">Out of Stock</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Statistics -->
+                    <div class="stats-grid">
+                        <div class="stat-card accent-green">
+                            <div class="stat-number">18</div>
+                            <div class="stat-label">Total Products</div>
+                        </div>
+                        <div class="stat-card accent-blue">
+                            <div class="stat-number">15</div>
+                            <div class="stat-label">In Stock</div>
+                        </div>
+                        <div class="stat-card accent-amber">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Low Stock</div>
+                        </div>
+                        <div class="stat-card accent-red">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Out of Stock</div>
+                        </div>
+                    </div>
+
+                    <div class="product-grid" id="productsGrid">
+                        <div class="product-card" data-product-id="product1" data-product-name="Organic NPK Fertilizer"
+                            data-category="fertilizers" data-stock="in-stock">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/organik npk.jpg" alt="Organic NPK Fertilizer">
+                                <span class="stock-badge status-delivered">IN STOCK</span>
+                            </div>
+                            <div class="product-info">
+                                <h4>Organic NPK Fertilizer</h4>
+                                <div class="product-price">₹450/bag</div>
+                                <div style="color: var(--text-secondary); font-size: 13px; margin: 4px 0 8px;">
+                                    Stock: <strong style="color: var(--status-success);">85 bags</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
+                                    <div style="color: var(--accent-amber); font-size: 13px;">
+                                        <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i
+                                            class="fas fa-star"></i> <i class="fas fa-star"></i> <i
+                                            class="fas fa-star-half-alt"></i>
+                                    </div>
+                                    <span style="color: var(--text-muted); font-size: 12px;">4.5 (23)</span>
+                                </div>
+                                <div style="margin-bottom: 14px;">
+                                    <span class="status-badge"
+                                        style="background: var(--brand-soft); color: var(--brand-primary);">Fertilizers</span>
+                                </div>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-info-soft btn-sm" style="flex: 1;"
+                                        onclick="viewProduct('product1')" title="View Details">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button type="button" class="btn btn-warning-soft btn-sm"
+                                        onclick="editProduct('product1')" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-danger-soft btn-sm"
+                                        onclick="deleteProduct('product1')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card" data-product-id="product2" data-product-name="Hybrid Wheat Seeds"
+                            data-category="seeds" data-stock="in-stock">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/wheat-6.png" alt="Hybrid Wheat Seeds">
+                                <span class="stock-badge status-delivered">IN STOCK</span>
+                            </div>
+                            <div class="product-info">
+                                <h4>Hybrid Wheat Seeds</h4>
+                                <div class="product-price">₹280/pack</div>
+                                <div style="color: var(--text-secondary); font-size: 13px; margin: 4px 0 8px;">
+                                    Stock: <strong style="color: var(--status-success);">120 packs</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
+                                    <div style="color: var(--accent-amber); font-size: 13px;">
+                                        <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i
+                                            class="fas fa-star"></i> <i class="fas fa-star"></i> <i
+                                            class="fas fa-star"></i>
+                                    </div>
+                                    <span style="color: var(--text-muted); font-size: 12px;">4.7 (31)</span>
+                                </div>
+                                <div style="margin-bottom: 14px;">
+                                    <span class="status-badge"
+                                        style="background: var(--brand-soft); color: var(--brand-primary);">Seeds</span>
+                                </div>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-info-soft btn-sm" style="flex: 1;"
+                                        onclick="viewProduct('product2')" title="View Details">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button type="button" class="btn btn-warning-soft btn-sm"
+                                        onclick="editProduct('product2')" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-danger-soft btn-sm"
+                                        onclick="deleteProduct('product2')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card" data-product-id="product3" data-product-name="Neem-based Pesticide"
+                            data-category="pesticides" data-stock="low-stock">
+                            <div class="product-image">
+                                <img src="Assets/Marketplace/Astha-Neem-pesticide.webp" alt="Neem-based Pesticide">
+                                <span class="stock-badge status-pending">LOW STOCK</span>
+                            </div>
+                            <div class="product-info">
+                                <h4>Neem-based Pesticide</h4>
+                                <div class="product-price">₹320/liter</div>
+                                <div style="color: var(--text-secondary); font-size: 13px; margin: 4px 0 8px;">
+                                    Stock: <strong style="color: var(--status-warning);">45 liters</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
+                                    <div style="color: var(--accent-amber); font-size: 13px;">
+                                        <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i
+                                            class="fas fa-star"></i> <i class="fas fa-star"></i> <i
+                                            class="far fa-star"></i>
+                                    </div>
+                                    <span style="color: var(--text-muted); font-size: 12px;">4.3 (18)</span>
+                                </div>
+                                <div style="margin-bottom: 14px;">
+                                    <span class="status-badge"
+                                        style="background: var(--accent-amber-soft); color: var(--accent-amber);">Pesticides</span>
+                                </div>
+                                <div class="product-actions">
+                                    <button type="button" class="btn btn-info-soft btn-sm" style="flex: 1;"
+                                        onclick="viewProduct('product3')" title="View Details">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                    <button type="button" class="btn btn-warning-soft btn-sm"
+                                        onclick="editProduct('product3')" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-danger-soft btn-sm"
+                                        onclick="deleteProduct('product3')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div class="dashboard-content" id="orders">
+                <div class="trending-section">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                        <h3 class="section-heading" style="margin-bottom: 0;">
+                            <i class="fas fa-shopping-bag"></i> Order Management
+                        </h3>
+                        <button type="button" class="btn btn-primary" onclick="exportOrders()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+
+                    <!-- Order Statistics -->
+                    <div class="stats-grid">
+                        <div class="stat-card accent-amber">
+                            <div class="stat-number">8</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-card accent-blue">
+                            <div class="stat-number">15</div>
+                            <div class="stat-label">Shipped</div>
+                        </div>
+                        <div class="stat-card accent-green">
+                            <div class="stat-number">104</div>
+                            <div class="stat-label">Delivered</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">₹24,850</div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                    </div>
+
+                    <!-- Order Filters -->
+                    <div class="marketplace-filters">
+                        <div class="filter-row">
+                            <div class="form-group">
+                                <input type="text" id="orderSearch"
+                                    placeholder="Search orders by ID, customer, product..." onkeyup="filterOrders()">
+                            </div>
+                            <div class="form-group">
+                                <select id="orderStatusFilter" onchange="filterOrders()">
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="shipped">Shipped</option>
+                                    <option value="delivered">Delivered</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <input type="date" id="orderDateFilter" onchange="filterOrders()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table class="orders-table" id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-date="2025-09-20">
+                                    <td><strong>#ORD124</strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="post-avatar"
+                                                style="width: 34px; height: 34px; font-size: 13px;">RK</div>
+                                            <div>
+                                                <p style="margin: 0; font-weight: 600;">Raj Kumar</p>
+                                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                                                    Maharashtra</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Organic NPK Fertilizer</td>
+                                    <td>5 bags</td>
+                                    <td><strong>₹2,250</strong></td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                    <td>20 Sep 2025</td>
+                                    <td>
+                                        <div style="display: flex; gap: 6px;">
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                onclick="shipOrder('ORD124')">
+                                                <i class="fas fa-truck"></i> Ship
+                                            </button>
+                                            <button type="button" class="btn btn-subtle btn-sm"
+                                                onclick="viewOrderDetails('ORD124')" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr data-date="2025-09-19">
+                                    <td><strong>#ORD123</strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="post-avatar"
+                                                style="width: 34px; height: 34px; font-size: 13px;">SM</div>
+                                            <div>
+                                                <p style="margin: 0; font-weight: 600;">Sunita Mehta</p>
+                                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">Punjab
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Hybrid Wheat Seeds</td>
+                                    <td>3 packs</td>
+                                    <td><strong>₹840</strong></td>
+                                    <td><span class="status-badge status-shipped">Shipped</span></td>
+                                    <td>19 Sep 2025</td>
+                                    <td>
+                                        <div style="display: flex; gap: 6px;">
+                                            <button type="button" class="btn btn-info-soft btn-sm"
+                                                onclick="trackOrder('ORD123')">
+                                                <i class="fas fa-map-marker-alt"></i> Track
+                                            </button>
+                                            <button type="button" class="btn btn-subtle btn-sm"
+                                                onclick="viewOrderDetails('ORD123')" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr data-date="2025-09-18">
+                                    <td><strong>#ORD122</strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="post-avatar"
+                                                style="width: 34px; height: 34px; font-size: 13px;">AS</div>
+                                            <div>
+                                                <p style="margin: 0; font-weight: 600;">Amit Singh</p>
+                                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">UP</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Garden Tool Kit</td>
+                                    <td>1 set</td>
+                                    <td><strong>₹1,200</strong></td>
+                                    <td><span class="status-badge status-delivered">Delivered</span></td>
+                                    <td>18 Sep 2025</td>
+                                    <td>
+                                        <button type="button" class="btn btn-subtle btn-sm"
+                                            onclick="viewOrderDetails('ORD122')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-date="2025-09-17">
+                                    <td><strong>#ORD121</strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="post-avatar"
+                                                style="width: 34px; height: 34px; font-size: 13px;">PK</div>
+                                            <div>
+                                                <p style="margin: 0; font-weight: 600;">Priya Kumari</p>
+                                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">Bihar
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Neem Pesticide</td>
+                                    <td>2 liters</td>
+                                    <td><strong>₹640</strong></td>
+                                    <td><span class="status-badge status-delivered">Delivered</span></td>
+                                    <td>17 Sep 2025</td>
+                                    <td>
+                                        <button type="button" class="btn btn-subtle btn-sm"
+                                            onclick="viewOrderDetails('ORD121')">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr data-date="2025-09-16">
+                                    <td><strong>#ORD120</strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="post-avatar"
+                                                style="width: 34px; height: 34px; font-size: 13px;">VS</div>
+                                            <div>
+                                                <p style="margin: 0; font-weight: 600;">Vikram Sharma</p>
+                                                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                                                    Rajasthan</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Drip Irrigation Kit</td>
+                                    <td>1 kit</td>
+                                    <td><strong>₹2,500</strong></td>
+                                    <td><span class="status-badge status-shipped">Shipped</span></td>
+                                    <td>16 Sep 2025</td>
+                                    <td>
+                                        <div style="display: flex; gap: 6px;">
+                                            <button type="button" class="btn btn-info-soft btn-sm"
+                                                onclick="trackOrder('ORD120')">
+                                                <i class="fas fa-map-marker-alt"></i> Track
+                                            </button>
+                                            <button type="button" class="btn btn-subtle btn-sm"
+                                                onclick="viewOrderDetails('ORD120')" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Section for Shopkeepers -->
+            <div class="dashboard-content" id="shopkeeper-community">
+                <div class="community-container">
+                    <h3 class="section-heading">
+                        <i class="fas fa-users"></i> Business Community
+                    </h3>
+
+                    <div class="post-composer">
+                        <h4>Share your products with farmers</h4>
+                        <div class="composer-buttons">
+                            <div class="composer-btn" onclick="showProductPostModal()">
+                                <i class="fas fa-box"></i>
+                                Promote Product
+                            </div>
+                            <div class="composer-btn" onclick="showOfferModal()">
+                                <i class="fas fa-percent"></i>
+                                Create Offer
+                            </div>
+                            <div class="composer-btn" onclick="showTipModal()">
+                                <i class="fas fa-lightbulb"></i>
+                                Share Tip
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Community Feed for Shopkeepers -->
+                    <div id="shopkeeperFeed">
+                        <div class="feed-post">
+                            <div class="post-header">
+                                <div class="post-avatar seller-avatar">GS</div>
+                                <div>
+                                    <h4>Green Agriculture Store</h4>
+                                    <p class="post-meta">3 hours ago • Verified Seller</p>
+                                </div>
+                            </div>
+                            <p><strong>Special Offer:</strong> Get 15% off on all organic fertilizers this week ahead
+                                of winter crop preparation. Available while current stock lasts.</p>
+                            <div class="offer-highlight-box">
+                                <p style="margin: 0; font-weight: 700; color: var(--accent-amber);">Offer Code:
+                                    ORGANIC15</p>
+                                <p style="margin: 4px 0 0 0; color: var(--text-secondary);">Valid till: 25 September
+                                    2025</p>
+                            </div>
+                            <div class="post-actions">
+                                <button type="button" class="action-btn" onclick="likePost(this)">
+                                    <i class="fas fa-thumbs-up"></i> Like (89)
+                                </button>
+                                <button type="button" class="action-btn" onclick="commentPost(this)">
+                                    <i class="fas fa-comment"></i> Comment (23)
+                                </button>
+                                <button type="button" class="action-btn" onclick="sharePost(this)">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="feed-post">
+                            <div class="post-header">
+                                <div class="post-avatar seller-avatar">PS</div>
+                                <div>
+                                    <h4>Premium Seeds Co.</h4>
+                                    <p class="post-meta">5 hours ago • Verified Seller</p>
+                                </div>
+                            </div>
+                            <p><strong>Farming Tip:</strong> For optimal wheat yield, maintain 22-25cm row spacing and
+                                a seed depth of 3-5cm. Our hybrid wheat variety responds well to early moisture
+                                conservation.</p>
+                            <div class="post-actions">
+                                <button type="button" class="action-btn" onclick="likePost(this)">
+                                    <i class="fas fa-thumbs-up"></i> Like (156)
+                                </button>
+                                <button type="button" class="action-btn" onclick="commentPost(this)">
+                                    <i class="fas fa-comment"></i> Comment (45)
+                                </button>
+                                <button type="button" class="action-btn" onclick="sharePost(this)">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="feed-post">
+                            <div class="post-header">
+                                <div class="post-avatar">BP</div>
+                                <div>
+                                    <h4>BioProtect Solutions</h4>
+                                    <p class="post-meta">8 hours ago • Verified Seller</p>
+                                </div>
+                            </div>
+                            <p><strong>New Product Launch:</strong> Introducing our concentrated neem bio-pesticide
+                                formulation, effective against common sucking pests while remaining gentle on crops and
+                                soil biology.</p>
+                            <div class="post-actions">
+                                <button type="button" class="action-btn" onclick="likePost(this)">
+                                    <i class="fas fa-thumbs-up"></i> Like (72)
+                                </button>
+                                <button type="button" class="action-btn" onclick="commentPost(this)">
+                                    <i class="fas fa-comment"></i> Comment (18)
+                                </button>
+                                <button type="button" class="action-btn" onclick="sharePost(this)">
+                                    <i class="fas fa-share"></i> Share
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button type="button" class="fab active" id="fab" title="Quick Action">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Promote Product Modal -->
+    <div class="modal" id="productPostModal">
+        <div class="modal-content">
+            <h3>Promote Product</h3>
+            <form onsubmit="event.preventDefault(); submitProductPost();">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="productPostName" placeholder="Enter product name" required>
+                </div>
+                <div class="form-group">
+                    <label>Product Image (Optional)</label>
+                    <input type="file" id="productPostImage" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productPostDescription" rows="4"
+                        placeholder="Describe your product, its benefits, and why farmers should buy it..."
+                        required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="text" id="productPostPrice" placeholder="e.g., ₹450/bag">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-subtle" onclick="closeModal('productPostModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Offer Modal -->
+    <div class="modal" id="offerModal">
+        <div class="modal-content">
+            <h3>Create Special Offer</h3>
+            <form onsubmit="event.preventDefault(); submitOfferPost();">
+                <div class="form-group">
+                    <label>Offer Title</label>
+                    <input type="text" id="offerTitle" placeholder="e.g., 15% off on Organic Fertilizers" required>
+                </div>
+                <div class="form-group">
+                    <label>Discount/Offer Details</label>
+                    <textarea id="offerDescription" rows="3"
+                        placeholder="Describe your offer, discount percentage, applicable products..."
+                        required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Offer Code (Optional)</label>
+                    <input type="text" id="offerCode" placeholder="e.g., ORGANIC15">
+                </div>
+                <div class="form-group">
+                    <label>Valid Till</label>
+                    <input type="date" id="offerValidTill">
+                </div>
+                <div class="form-group">
+                    <label>Additional Message</label>
+                    <textarea id="offerMessage" rows="2"
+                        placeholder="Any additional information about the offer..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-subtle" onclick="closeModal('offerModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Share Tip Modal -->
+    <div class="modal" id="tipModal">
+        <div class="modal-content">
+            <h3>Share Farming Tip</h3>
+            <form onsubmit="event.preventDefault(); submitTipPost();">
+                <div class="form-group">
+                    <label>Tip Title</label>
+                    <input type="text" id="tipTitle" placeholder="e.g., Best practices for wheat farming" required>
+                </div>
+                <div class="form-group">
+                    <label>Tip Content</label>
+                    <textarea id="tipContent" rows="5"
+                        placeholder="Share your farming tips, best practices, or advice for farmers..."
+                        required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="tipCategory">
+                        <option value="general">General Farming</option>
+                        <option value="crops">Crop Management</option>
+                        <option value="pest">Pest Control</option>
+                        <option value="irrigation">Irrigation</option>
+                        <option value="fertilizer">Fertilizer Usage</option>
+                        <option value="harvest">Harvesting</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-subtle" onclick="closeModal('tipModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Share Tip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <h3>Add New Product</h3>
+            <form id="addProductForm" onsubmit="event.preventDefault(); addProduct();">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="newProductName" placeholder="Enter product name" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="newProductCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="fertilizers">Fertilizers</option>
+                        <option value="seeds">Seeds</option>
+                        <option value="pesticides">Pesticides</option>
+                        <option value="tools">Tools</option>
+                        <option value="irrigation">Irrigation Equipment</option>
+                        <option value="others">Others</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price</label>
+                    <input type="number" id="newProductPrice" min="1" placeholder="Enter price" required>
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select id="newProductUnit" required>
+                        <option value="">Select Unit</option>
+                        <option value="kg">Per KG</option>
+                        <option value="bag">Per Bag</option>
+                        <option value="liter">Per Liter</option>
+                        <option value="piece">Per Piece</option>
+                        <option value="set">Per Set</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" id="newProductStock" min="0" placeholder="Available quantity" required>
+                </div>
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <input type="file" id="newProductImage" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="newProductDescription" rows="3"
+                        placeholder="Product description, benefits, usage instructions..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-subtle" onclick="closeModal('addProductModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="shopkeeper.js"></script>
+</body>
+
+</html>
